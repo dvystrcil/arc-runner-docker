@@ -182,6 +182,19 @@ COPY --from=bins /usr/local/bin/helm /usr/local/bin/kubeconform /usr/local/bin/
 RUN /tmp/fetch.sh https://github.com/docker/compose/releases/download/${DOCKER_COMPOSE_VERSION}/docker-compose-Linux-x86_64 /usr/local/lib/docker/cli-plugins/docker-compose \
     && chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 
+# Drop the npm that ships inside the runner's own Node runtimes
+# (externals/node20, externals/node24). The runner only runs `node` from
+# there to execute JavaScript actions: nothing under actions/runner's
+# src/Runner.* calls npm, and these copies are not on PATH. node20's npm 10
+# carries tar 6.2.1, which Harbor flags critical (CVE-2026-59873,
+# GHSA-23hp-3jrh-7fpw, fixed in tar 7.5.19), and it is the only critical in
+# this image. A job that needs npm gets it from setup-node / the tool cache
+# above, which this does not touch. The find fails the build if any bundled
+# node_modules/tar survives, so a runner bump that moves the layout is loud.
+RUN rm -rf /home/runner/externals/*/lib/node_modules/npm \
+        /home/runner/externals/*/bin/npm /home/runner/externals/*/bin/npx \
+    && ! find /home/runner/externals -path '*node_modules/tar/package.json' | grep -q .
+
 # clean up and lock down
 RUN apt-get autoremove -y \
     && rm -rf /var/lib/apt/lists/* \
