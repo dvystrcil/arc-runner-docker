@@ -88,7 +88,7 @@ RUN set -eux; tc=$RUNNER_TOOL_CACHE; \
 FROM ghcr.io/actions/actions-runner:latest AS bins
 USER root
 # renovate: datasource=github-releases depName=helm/helm
-ARG HELM_VERSION=v3.22.1
+ARG HELM_VERSION=v3.22.2
 # renovate: datasource=github-releases depName=yannh/kubeconform
 ARG KUBECONFORM_VERSION=v0.8.0
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates >/dev/null
