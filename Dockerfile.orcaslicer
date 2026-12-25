@@ -11,11 +11,15 @@ USER root
 # union of their package lists (2.5.0 swapped libglew-dev for libgl-dev and
 # added pkgconf, yasm and nasm; FFmpeg's configure refuses to build on x86_64
 # without nasm). Ubuntu 24.04 uses the WebKitGTK 4.1 development package.
+# ccache is not in those lists: the build workflow installs it with sudo, which
+# this runner does not have. Without it every build compiles everything again
+# and still passes.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         autoconf \
         automake \
         build-essential \
+        ccache \
         cmake \
         eglexternalplatform-dev \
         extra-cmake-modules \
