@@ -158,6 +158,10 @@ jobs:
           command -v cmake
           command -v ninja
           command -v nasm && command -v yasm && command -v pkgconf
+          # A second, identical compile must come out of the cache.
+          cd "$(mktemp -d)" && export CCACHE_DIR=$PWD/cache && echo "int main() { return 0; }" > a.cpp
+          ccache clang++ -c a.cpp -o a.o && ccache clang++ -c a.cpp -o a.o
+          ccache --print-stats | grep -E "^(direct|preprocessed)_cache_hit[[:space:]]+[1-9]"
           echo "OrcaSlicer runner prerequisites OK; runtime user: $(id -un)"
         '
         docker push $img:latest
