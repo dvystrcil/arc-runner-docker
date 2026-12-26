@@ -68,7 +68,8 @@ jobs:
           --speed-limit 100000 --speed-time 20 --max-time 600 \
           https://dl.k8s.io/release/v1.34.6/bin/linux/amd64/kubectl
 
-    - name: Fetch secrets from Infisical
+    # Fetch only the secrets each job needs.
+    - name: Fetch HB_USERNAME from Infisical
       uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
       with:
         method: oidc
@@ -76,6 +77,19 @@ jobs:
         env-slug: prod
         project-slug: homelab-bz-gt
         secret-path: /
+        secret-name: HB_USERNAME
+        export-type: env
+        domain: http://infisical-infisical-standalone-infisical.infisical.svc.cluster.local:8080
+
+    - name: Fetch HB_PASSWORD from Infisical
+      uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
+      with:
+        method: oidc
+        identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
+        env-slug: prod
+        project-slug: homelab-bz-gt
+        secret-path: /
+        secret-name: HB_PASSWORD
         export-type: env
         domain: http://infisical-infisical-standalone-infisical.infisical.svc.cluster.local:8080
 
